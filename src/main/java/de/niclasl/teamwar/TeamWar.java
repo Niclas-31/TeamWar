@@ -1,8 +1,7 @@
 package de.niclasl.teamwar;
 
-import com.mojang.logging.LogUtils;
-import de.niclasl.teamwar.api.events.EventScheduler;
-import de.niclasl.teamwar.api.events.Events;
+import de.niclasl.teamwar.events.EventScheduler;
+import de.niclasl.teamwar.events.Events;
 import de.niclasl.teamwar.bed.BedManager;
 import de.niclasl.teamwar.border.BorderManager;
 import de.niclasl.teamwar.classes.ClassManager;
@@ -23,6 +22,7 @@ import de.niclasl.teamwar.strength.StrengthManager;
 import de.niclasl.teamwar.team.TeamManager;
 import de.niclasl.teamwar.worldgen.biome_source.ModBiomeSource;
 import de.niclasl.teamwar.worldgen.density.IslandDensityFunction;
+import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.storage.LevelResource;
@@ -33,7 +33,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -44,8 +43,6 @@ import java.util.UUID;
 @Mod(TeamWar.MOD_ID)
 public class TeamWar {
     public static final String MOD_ID = "teamwar";
-
-    public static final Logger LOGGER = LogUtils.getLogger();
 
     private static TeamManager teamManager;
     private static PlayerManager playerManager;
@@ -62,10 +59,10 @@ public class TeamWar {
     private static final String REPAIR_FILE = "overworld_repair.dat";
 
     public TeamWar(IEventBus modEventBus) {
-        modEventBus.addListener(ModNetwork::register);
-
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(EventScheduler::onServerTick);
+
+        ModNetwork.register(modEventBus);
 
         IslandDensityFunction.init();
         IslandDensityFunction.REGISTER.register(modEventBus);
@@ -129,17 +126,17 @@ public class TeamWar {
                 data.setState(WorldBalanceState.BALANCED);
                 data.setDirty();
 
-                LOGGER.info("Neue Oberwelt erkannt. Weltzustand auf BALANCED gesetzt.");
+                VoxAPILogger.info("Neue Oberwelt erkannt. Weltzustand auf BALANCED gesetzt.");
                 return;
             }
 
             if (data.getState() == WorldBalanceState.INCOMPATIBLE) {
-                LOGGER.error("Oberwelt wurde nicht als neu generiert bestätigt. Server wird gestoppt.");
+                VoxAPILogger.error("Oberwelt wurde nicht als neu generiert bestätigt. Server wird gestoppt.");
                 server.halt(false);
             }
 
         } catch (IOException exception) {
-            LOGGER.error("Fehler bei der Überprüfung der Oberwelt.", exception);
+            VoxAPILogger.error("Fehler bei der Überprüfung der Oberwelt.", exception);
             server.halt(false);
         }
     }

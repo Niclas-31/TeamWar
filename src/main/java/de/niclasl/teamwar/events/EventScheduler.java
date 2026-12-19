@@ -1,6 +1,10 @@
-package de.niclasl.teamwar.api.events;
+package de.niclasl.teamwar.events;
 
-import de.niclasl.teamwar.api.calendar.CalendarEventStatus;
+import de.niclasl.voxapi.teamwar.calendar.CalendarEventStatus;
+import de.niclasl.voxapi.teamwar.events.Event;
+import de.niclasl.voxapi.teamwar.events.EventType;
+import de.niclasl.voxapi.teamwar.events.PlannedEventEntry;
+import de.niclasl.voxapi.teamwar.events.ScheduledEventsSavedData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

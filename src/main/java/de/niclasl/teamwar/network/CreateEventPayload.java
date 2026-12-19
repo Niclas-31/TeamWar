@@ -1,9 +1,10 @@
 package de.niclasl.teamwar.network;
 
 import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.api.calendar.CalendarEventStatus;
-import de.niclasl.teamwar.api.events.PlannedEventEntry;
-import de.niclasl.teamwar.api.events.ScheduledEventsSavedData;
+import de.niclasl.voxapi.teamwar.calendar.CalendarEventStatus;
+import de.niclasl.voxapi.teamwar.events.PlannedEventEntry;
+import de.niclasl.voxapi.teamwar.events.ScheduledEventsSavedData;
+import de.niclasl.voxapi.network.payload.NetworkPacket;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -19,7 +20,7 @@ public record CreateEventPayload(
         String eventType,
         long startTime,
         long endTime
-) implements CustomPacketPayload {
+) implements NetworkPacket {
 
   public static final Type<CreateEventPayload> TYPE =
           new Type<>(Identifier.fromNamespaceAndPath(TeamWar.MOD_ID, "create_event"));

@@ -1,8 +1,8 @@
 package de.niclasl.teamwar.client.screen;
 
-import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.api.events.Events;
+import de.niclasl.teamwar.events.Events;
 import de.niclasl.teamwar.network.CreateEventPayload;
+import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -29,7 +29,7 @@ public class PlanerScreen extends Screen {
   private EditBox endTimeBox;
 
   public PlanerScreen() {
-    super(Component.translatable("gui.teamwar.planer"));
+    super(Component.translatable("gui.teamwar.calendar.planer"));
   }
 
   @Override
@@ -52,7 +52,7 @@ public class PlanerScreen extends Screen {
                       startY,
                       fieldWidth,
                       20,
-                      Component.translatable("gui.teamwar.planer.event_type")
+                      Component.translatable("gui.teamwar.calendar.planer.event_type")
               );
 
       addRenderableWidget(eventTypeButton);
@@ -61,7 +61,7 @@ public class PlanerScreen extends Screen {
     startTimeBox = new EditBox(
             font, fieldX, startY + 45,
             fieldWidth, 20,
-            Component.translatable("gui.teamwar.planer.start_time")
+            Component.translatable("gui.teamwar.calendar.planer.start_time")
     );
     startTimeBox.setHint(Component.literal("dd.MM.yyyy HH:mm"));
     addRenderableWidget(startTimeBox);
@@ -69,14 +69,14 @@ public class PlanerScreen extends Screen {
     endTimeBox = new EditBox(
             font, fieldX, startY + 90,
             fieldWidth, 20,
-            Component.translatable("gui.teamwar.planer.end_time")
+            Component.translatable("gui.teamwar.calendar.planer.end_time")
     );
     endTimeBox.setHint(Component.literal("dd.MM.yyyy HH:mm"));
     addRenderableWidget(endTimeBox);
 
     addRenderableWidget(
             Button.builder(
-                    Component.translatable("gui.teamwar.plan"),
+                    Component.translatable("gui.teamwar.calendar.plan"),
                     _ -> confirmPlan()
             ).bounds(
                     centerX - 110,
@@ -88,7 +88,7 @@ public class PlanerScreen extends Screen {
 
     addRenderableWidget(
             Button.builder(
-                    Component.translatable("gui.teamwar.cancel"),
+                    Component.translatable("gui.teamwar.calendar.cancel"),
                     _ -> onClose()
             ).bounds(
                     centerX + 5,
@@ -116,7 +116,7 @@ public class PlanerScreen extends Screen {
       LocalDateTime end = LocalDateTime.parse(endTimeBox.getValue(), FORMATTER);
 
       if (!end.isAfter(start)) {
-        TeamWar.LOGGER.warn("Invalid end time!");
+        VoxAPILogger.warn("Invalid end time!");
         return;
       }
 
@@ -142,7 +142,7 @@ public class PlanerScreen extends Screen {
 
       onClose();
     } catch (DateTimeParseException exception) {
-      TeamWar.LOGGER.error(exception.getMessage());
+      VoxAPILogger.error(exception.getMessage());
     }
   }
 
@@ -155,7 +155,7 @@ public class PlanerScreen extends Screen {
 
     graphics.centeredText(
             this.font,
-            Component.translatable("gui.teamwar.planer.start_time"),
+            Component.translatable("gui.teamwar.calendar.planer.start_time"),
             centerX,
             startY + 31,
             0xFFFFFFFF
@@ -163,7 +163,7 @@ public class PlanerScreen extends Screen {
 
     graphics.centeredText(
             this.font,
-            Component.translatable("gui.teamwar.planer.end_time"),
+            Component.translatable("gui.teamwar.calendar.planer.end_time"),
             centerX,
             startY + 76,
             0xFFFFFFFF

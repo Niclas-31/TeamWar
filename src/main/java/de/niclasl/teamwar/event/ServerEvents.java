@@ -1,7 +1,7 @@
 package de.niclasl.teamwar.event;
 
 import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.api.events.ScheduledEventsSavedData;
+import de.niclasl.voxapi.teamwar.events.ScheduledEventsSavedData;
 import de.niclasl.teamwar.bed.BedSavedData;
 import de.niclasl.teamwar.classes.PlayerUpgradeSavedData;
 import de.niclasl.teamwar.economy.MoneySavedData;
@@ -44,10 +44,7 @@ public class ServerEvents {
 
         ScheduledEventsSavedData events = server.getDataStorage().computeIfAbsent(ScheduledEventsSavedData.TYPE);
 
-        PacketDistributor.sendToPlayer(
-                player,
-                new SyncCalendarPayload(events.getCalendarEventData())
-        );
+        PacketDistributor.sendToPlayer(player, new SyncCalendarPayload(events.getCalendarEventData()));
 
         PlayerManager playerManager = TeamWar.getPlayerManager();
         LobbyManager lobbyManager = TeamWar.getLobbyManager();
@@ -150,9 +147,7 @@ public class ServerEvents {
 
         if (events.isDirty()) {
             server.getDataStorage().saveAndJoin();
-            PacketDistributor.sendToAllPlayers(
-                    new SyncCalendarPayload(events.getCalendarEventData())
-            );
+            PacketDistributor.sendToAllPlayers(new SyncCalendarPayload(events.getCalendarEventData()));
             events.setDirty(false);
         }
 

@@ -5,6 +5,7 @@ import de.niclasl.teamwar.classes.ClassManager;
 import de.niclasl.teamwar.classes.PlayerClass;
 import de.niclasl.teamwar.classes.PlayerUpgrades;
 import de.niclasl.teamwar.event.TabPrefixManager;
+import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -58,7 +59,7 @@ public class TeamManager {
 
         Team team = data.teams.get(teamName.toLowerCase());
         if (team == null) {
-            TeamWar.LOGGER.warn("[TeamWar] Team {} does not exist!", teamName);
+            VoxAPILogger.warn("[TeamWar] Team {} does not exist!", teamName);
             return;
         }
 

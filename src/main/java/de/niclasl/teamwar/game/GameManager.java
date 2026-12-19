@@ -2,6 +2,7 @@ package de.niclasl.teamwar.game;
 
 import de.niclasl.teamwar.TeamWar;
 import de.niclasl.teamwar.player.PlayerManager;
+import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -65,7 +66,7 @@ public class GameManager {
 
     public void nextWeek() {
         currentWeek++;
-        TeamWar.LOGGER.info("Week advanced to {}", currentWeek);
+        VoxAPILogger.info("Week advanced to {}", currentWeek);
 
         server.getPlayerList().broadcastSystemMessage(
                 Component.translatable("message.game.week", currentWeek)

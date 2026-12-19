@@ -1,11 +1,13 @@
-package de.niclasl.teamwar.api.events;
+package de.niclasl.teamwar.events;
 
 import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.api.TWRegistry;
+import de.niclasl.voxapi.registry.VoxRegistry;
+import de.niclasl.voxapi.teamwar.events.EventType;
+import de.niclasl.voxapi.teamwar.events.ShadowKnight;
 import net.minecraft.resources.Identifier;
 
 public class Events {
-    public static final TWRegistry<EventType> EVENTS = new TWRegistry<>();
+    public static final VoxRegistry<EventType> EVENTS = new VoxRegistry<>();
 
     public static void register() {
         EVENTS.register(

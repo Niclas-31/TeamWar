@@ -1,7 +1,7 @@
 package de.niclasl.teamwar.client.screen;
 
-import de.niclasl.teamwar.api.calendar.CalendarClientCache;
-import de.niclasl.teamwar.api.calendar.CalendarEventStatus;
+import de.niclasl.voxapi.teamwar.calendar.CalendarClientCache;
+import de.niclasl.voxapi.teamwar.calendar.CalendarEventStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -87,7 +87,7 @@ public class Calendar extends Screen {
 
     addRenderableWidget(
             Button.builder(
-                    Component.translatable("gui.teamwar.plan"),
+                    Component.translatable("gui.teamwar.calendar.plan"),
                     _ -> Minecraft.getInstance().gui.setScreen(new PlanerScreen())
             ).bounds(
                     10,
@@ -99,10 +99,8 @@ public class Calendar extends Screen {
 
     addRenderableWidget(
             Button.builder(
-                    Component.translatable("gui.teamwar.cancel"),
-                    _ -> {
-                      // TODO: Auswahl eines geplanten Events zum Absagen öffnen
-                    }
+                    Component.translatable("gui.teamwar.calendar.cancel"),
+                    _ -> Minecraft.getInstance().gui.setScreen(new CancelScreen())
             ).bounds(
                     this.width - 110,
                     this.height - 25,

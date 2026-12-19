@@ -1,7 +1,8 @@
 package de.niclasl.teamwar.network;
 
 import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.api.calendar.CalendarClientCache;
+import de.niclasl.voxapi.teamwar.calendar.CalendarClientCache;
+import de.niclasl.voxapi.network.payload.NetworkPacket;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -14,7 +15,7 @@ import java.util.List;
 
 public record SyncCalendarPayload(
         List<CalendarClientCache.CalendarEventData> events
-) implements CustomPacketPayload {
+) implements NetworkPacket {
 
   public static final Type<SyncCalendarPayload> TYPE =
           new Type<>(Identifier.fromNamespaceAndPath(TeamWar.MOD_ID, "sync_calendar"));
