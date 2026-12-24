@@ -15,6 +15,13 @@ authors = "${mod_authors}"
 description = '''${mod_description}'''
 
 [[dependencies."${mod_id}"]]
+modId = "voxapi"
+type = "required"
+versionRange = "[0.1.0,0.2.0)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neo_version_range}"
