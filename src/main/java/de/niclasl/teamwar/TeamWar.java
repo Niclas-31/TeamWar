@@ -5,6 +5,7 @@ import de.niclasl.teamwar.server.border.BorderManager;
 import de.niclasl.teamwar.server.classes.ClassManager;
 import de.niclasl.teamwar.server.economy.MoneyManager;
 import de.niclasl.teamwar.server.entities.ModEntities;
+import de.niclasl.teamwar.server.event.VolcanoEruptionManager;
 import de.niclasl.teamwar.server.events.EventScheduler;
 import de.niclasl.teamwar.server.events.Events;
 import de.niclasl.teamwar.server.game.GameManager;
@@ -46,6 +47,7 @@ public class TeamWar {
     public TeamWar(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(EventScheduler::onServerTick);
+        NeoForge.EVENT_BUS.addListener(VolcanoEruptionManager::onLevelTick);
 
         ModNetwork.register(modEventBus);
 
