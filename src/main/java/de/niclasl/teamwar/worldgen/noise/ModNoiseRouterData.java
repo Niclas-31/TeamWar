@@ -2,6 +2,7 @@ package de.niclasl.teamwar.worldgen.noise;
 
 import de.niclasl.teamwar.TeamWar;
 import de.niclasl.teamwar.worldgen.density.function.CentralVolcanoDensityFunction;
+import de.niclasl.teamwar.worldgen.density.function.IslandContinentalNoiseFunction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -17,25 +18,31 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class ModNoiseRouterData {
 
-    public static final ResourceKey<DensityFunction> CONTINENTS = createKey("overworld/continents");
-    public static final ResourceKey<DensityFunction> DEPTH = createKey("overworld/depth");
-    public static final ResourceKey<DensityFunction> EROSION = createKey("overworld/erosion");
-    public static final ResourceKey<DensityFunction> RIDGES = createKey("overworld/ridges");
-    public static final ResourceKey<DensityFunction> RIDGES_FOLDED = createKey("overworld/ridges_folded");
-    public static final ResourceKey<DensityFunction> OFFSET = createKey("overworld/offset");
-    public static final ResourceKey<DensityFunction> FACTOR = createKey("overworld/factor");
-    public static final ResourceKey<DensityFunction> SLOPED_CHEESE = createKey("overworld/sloped_cheese");
+    private static final ResourceKey<DensityFunction> CONTINENTS = createKey("overworld/continents");
+    private static final ResourceKey<DensityFunction> DEPTH = createKey("overworld/depth");
+    private static final ResourceKey<DensityFunction> EROSION = createKeyWithDefaultNamespace("overworld/erosion");
+    private static final ResourceKey<DensityFunction> RIDGES = createKeyWithDefaultNamespace("overworld/ridges");
+    private static final ResourceKey<DensityFunction> RIDGES_FOLDED = createKeyWithDefaultNamespace("overworld/ridges_folded");
+    private static final ResourceKey<DensityFunction> OFFSET = createKey("overworld/offset");
+    private static final ResourceKey<DensityFunction> FACTOR = createKey("overworld/factor");
+    private static final ResourceKey<DensityFunction> SLOPED_CHEESE = createKey("overworld/sloped_cheese");
+    private static final ResourceKey<DensityFunction> JAGGEDNESS = createKey("overworld/jaggedness");
+    private static final ResourceKey<DensityFunction> BASE_3D_NOISE = createKeyWithDefaultNamespace("overworld/base_3d_noise");
 
-    public static final ResourceKey<DensityFunction> CAVE_ENTRANCES = createKey("overworld/caves/entrances");
-    public static final ResourceKey<DensityFunction> SPAGHETTI_2D = createKey("overworld/caves/spaghetti_2d");
-    public static final ResourceKey<DensityFunction> SPAGHETTI_ROUGHNESS = createKey("overworld/caves/spaghetti_roughness_function");
-    public static final ResourceKey<DensityFunction> PILLARS = createKey("overworld/caves/pillars");
-    public static final ResourceKey<DensityFunction> NOODLE = createKey("overworld/caves/noodle");
+    private static final ResourceKey<DensityFunction> CAVE_ENTRANCES = createKeyWithDefaultNamespace("overworld/caves/entrances");
+    private static final ResourceKey<DensityFunction> SPAGHETTI_2D = createKeyWithDefaultNamespace("overworld/caves/spaghetti_2d");
+    private static final ResourceKey<DensityFunction> SPAGHETTI_ROUGHNESS = createKeyWithDefaultNamespace("overworld/caves/spaghetti_roughness_function");
+    private static final ResourceKey<DensityFunction> PILLARS = createKeyWithDefaultNamespace("overworld/caves/pillars");
+    private static final ResourceKey<DensityFunction> NOODLE = createKeyWithDefaultNamespace("overworld/caves/noodle");
 
     public static final ResourceKey<DensityFunction> CENTRAL_VOLCANO = createKey("overworld/central_volcano");
 
     private static ResourceKey<DensityFunction> createKey(String name) {
         return ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.fromNamespaceAndPath(TeamWar.MOD_ID, name));
+    }
+
+    private static ResourceKey<DensityFunction> createKeyWithDefaultNamespace(String name) {
+        return ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace(name));
     }
 
     public static void bootstrap(BootstrapContext<DensityFunction> context) {
@@ -85,13 +92,104 @@ public class ModNoiseRouterData {
                 )
         );
 
+        context.register(OFFSET, DensityFunctions.flatCache(
+                DensityFunctions.cache2d(
+                        DensityFunctions.add(
+                                vanillaOffset,
+                                new DensityFunctions.HolderHolder(volcanoHolder)
+                        )
+                )
+        ));
+
         context.register(
-                OFFSET,
+                CONTINENTS,
+                DensityFunctions.flatCache(IslandContinentalNoiseFunction.INSTANCE)
+        );
+
+        context.register(
+                DEPTH,
+                DensityFunctions.add(
+                        DensityFunctions.yClampedGradient(-64, 320, 1.5, -1.5),
+                        getFunction(functions, OFFSET)
+                )
+        );
+
+        DensityFunctions.Spline.Coordinate continentsCoord =
+                new DensityFunctions.Spline.Coordinate(getFunction(functions, CONTINENTS));
+        DensityFunctions.Spline.Coordinate erosionCoord =
+                new DensityFunctions.Spline.Coordinate(getFunction(functions, EROSION));
+        DensityFunctions.Spline.Coordinate ridgesCoord =
+                new DensityFunctions.Spline.Coordinate(getFunction(functions, RIDGES));
+        DensityFunctions.Spline.Coordinate ridgesFoldedCoord =
+                new DensityFunctions.Spline.Coordinate(getFunction(functions, RIDGES_FOLDED));
+
+        CubicSpline<DensityFunctions.Spline.Coordinate> factorSpline =
+                TerrainProvider.overworldFactor(continentsCoord, erosionCoord, ridgesCoord, ridgesFoldedCoord, false);
+
+        context.register(
+                FACTOR,
                 DensityFunctions.flatCache(
                         DensityFunctions.cache2d(
                                 DensityFunctions.add(
-                                        vanillaOffset,
-                                        new DensityFunctions.HolderHolder(volcanoHolder)
+                                        DensityFunctions.constant(10.0),
+                                        DensityFunctions.mul(
+                                                DensityFunctions.blendAlpha(),
+                                                DensityFunctions.add(
+                                                        DensityFunctions.constant(-10.0),
+                                                        DensityFunctions.spline(factorSpline)
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
+
+        DensityFunction jaggedNoise = DensityFunctions.noise(noises.getOrThrow(Noises.JAGGED), 1500.0, 0.0);
+
+        DensityFunction jaggedTerm = DensityFunctions.flatCache(
+                DensityFunctions.mul(
+                        getFunction(functions, JAGGEDNESS),
+                        jaggedNoise.halfNegative()
+                )
+        );
+
+        DensityFunction slopedCheese = DensityFunctions.add(
+                DensityFunctions.mul(
+                        DensityFunctions.constant(4.0),
+                        DensityFunctions.mul(
+                                DensityFunctions.add(
+                                        getFunction(functions, DEPTH),
+                                        jaggedTerm
+                                ),
+                                getFunction(functions, FACTOR)
+                        ).quarterNegative()
+                ),
+                getFunction(functions, BASE_3D_NOISE)
+        );
+
+        context.register(SLOPED_CHEESE, slopedCheese);
+
+        var jaggednessSpline = TerrainProvider.overworldJaggedness(
+                continentsCoord,
+                erosionCoord,
+                ridgesCoord,
+                ridgesFoldedCoord,
+                false
+        );
+
+        context.register(
+                JAGGEDNESS,
+                DensityFunctions.flatCache(
+                        DensityFunctions.cache2d(
+                                DensityFunctions.add(
+                                        DensityFunctions.constant(0.0),
+                                        DensityFunctions.mul(
+                                                DensityFunctions.blendAlpha(),
+                                                DensityFunctions.add(
+                                                        DensityFunctions.constant(-0.0),
+                                                        DensityFunctions.spline(jaggednessSpline)
+                                                )
+                                        )
                                 )
                         )
                 )

@@ -18,8 +18,7 @@ import de.niclasl.teamwar.server.scoreboard.TeamWarScoreboard;
 import de.niclasl.teamwar.server.strength.StrengthManager;
 import de.niclasl.teamwar.server.team.TeamManager;
 import de.niclasl.teamwar.worldgen.biome_source.ModBiomeSource;
-import de.niclasl.teamwar.worldgen.density.IslandDensityFunction;
-import de.niclasl.teamwar.worldgen.density.function.ModDensityFunctions;
+import de.niclasl.teamwar.worldgen.density.ModDensityFunctions;
 import de.niclasl.teamwar.worldgen.feature.ModFeatures;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.IEventBus;
@@ -51,11 +50,10 @@ public class TeamWar {
 
         ModNetwork.register(modEventBus);
 
-        ModDensityFunctions.register(modEventBus);
         ModFeatures.register(modEventBus);
 
-        IslandDensityFunction.init();
-        IslandDensityFunction.REGISTER.register(modEventBus);
+        ModDensityFunctions.register(modEventBus);
+
         ModBiomeSource.init();
         ModBiomeSource.REGISTER.register(modEventBus);
 

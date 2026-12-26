@@ -26,7 +26,7 @@
     },
     "continents": "teamwar:overworld/continents",
     "depth": "teamwar:overworld/depth",
-    "erosion": "teamwar:overworld/erosion",
+    "erosion": "minecraft:overworld/erosion",
     "final_density": {
       "type": "minecraft:min",
       "argument1": {
@@ -310,7 +310,7 @@
         "min": -40.0
       }
     },
-    "ridges": "teamwar:overworld/ridges",
+    "ridges": "minecraft:overworld/ridges",
     "temperature": {
       "type": "minecraft:shifted_noise",
       "noise": "minecraft:temperature",

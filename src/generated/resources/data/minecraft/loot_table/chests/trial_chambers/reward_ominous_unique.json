@@ -23,7 +23,11 @@
           "name": "minecraft:music_disc_creator"
         }
       ],
-      "rolls": 1.0
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 1.0,
+        "min": 1.0
+      }
     }
   ],
   "random_sequence": "minecraft:chests/trial_chambers/reward_ominous_unique"

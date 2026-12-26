@@ -43,7 +43,7 @@ public class CentralCraterLavaFeature extends Feature<NoneFeatureConfiguration> 
         int chunkMaxX = chunkMinX + 15;
         int chunkMaxZ = chunkMinZ + 15;
 
-        int scanRadius = craterRadius + 6;
+        int scanRadius = craterRadius + 2;
 
         if (chunkMaxX < centerX - scanRadius || chunkMinX > centerX + scanRadius
                 || chunkMaxZ < centerZ - scanRadius || chunkMinZ > centerZ + scanRadius) {
