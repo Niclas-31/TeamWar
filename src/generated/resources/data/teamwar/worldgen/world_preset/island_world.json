@@ -6,12 +6,12 @@
         "type": "minecraft:noise",
         "biome_source": {
           "type": "teamwar:island",
-          "ocean": "minecraft:deep_ocean",
-          "volcano": "teamwar:volcano",
-          "snowy_taiga": "minecraft:snowy_taiga",
           "desert": "minecraft:desert",
           "jungle": "minecraft:jungle",
-          "plains": "minecraft:plains"
+          "ocean": "minecraft:deep_ocean",
+          "plains": "minecraft:plains",
+          "snowy_taiga": "minecraft:snowy_taiga",
+          "volcano": "teamwar:volcano"
         },
         "settings": "teamwar:island_world"
       }

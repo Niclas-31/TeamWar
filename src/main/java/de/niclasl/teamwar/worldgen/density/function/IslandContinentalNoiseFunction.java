@@ -1,11 +1,13 @@
-package de.niclasl.teamwar.worldgen.density;
+package de.niclasl.teamwar.worldgen.density.function;
 
 import com.mojang.serialization.MapCodec;
+import de.niclasl.teamwar.worldgen.density.IslandDensity;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import org.jetbrains.annotations.NotNull;
 
 public class IslandContinentalNoiseFunction implements DensityFunction {
+    public static final IslandContinentalNoiseFunction INSTANCE = new IslandContinentalNoiseFunction();
 
     public static final MapCodec<IslandContinentalNoiseFunction> CODEC =
             MapCodec.unit(IslandContinentalNoiseFunction::new);

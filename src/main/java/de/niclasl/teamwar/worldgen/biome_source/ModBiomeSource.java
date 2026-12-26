@@ -11,6 +11,6 @@ public class ModBiomeSource {
             DeferredRegister.create(Registries.BIOME_SOURCE, TeamWar.MOD_ID);
 
     public static void init() {
-        REGISTER.register("island", () -> ModIslandBiomeSource.CODEC);
+        REGISTER.register("island", () -> IslandBiomeSource.CODEC);
     }
 }

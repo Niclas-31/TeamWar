@@ -2,18 +2,21 @@ package de.niclasl.teamwar.worldgen.biome_source;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.niclasl.teamwar.worldgen.biome.ModBiomes;
 import de.niclasl.teamwar.worldgen.density.IslandDensity;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import org.jspecify.annotations.NonNull;
 
 import java.util.stream.Stream;
 
-public class ModIslandBiomeSource extends BiomeSource {
+public class IslandBiomeSource extends BiomeSource {
 
-    public static final MapCodec<ModIslandBiomeSource> CODEC =
+    public static final MapCodec<IslandBiomeSource> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Biome.CODEC.fieldOf("ocean")
                             .forGetter(source -> source.ocean),
@@ -27,7 +30,7 @@ public class ModIslandBiomeSource extends BiomeSource {
                             .forGetter(source -> source.jungle),
                     Biome.CODEC.fieldOf("plains")
                             .forGetter(source -> source.plains)
-            ).apply(instance, ModIslandBiomeSource::new));
+            ).apply(instance, IslandBiomeSource::new));
 
     private static final double ISLAND_DISTANCE = 500.0;
 
@@ -41,14 +44,23 @@ public class ModIslandBiomeSource extends BiomeSource {
     private final Holder<Biome> jungle;
     private final Holder<Biome> plains;
 
-    public ModIslandBiomeSource(Holder<Biome> ocean, Holder<Biome> volcano, Holder<Biome> snowyTaiga,
-            Holder<Biome> desert, Holder<Biome> jungle, Holder<Biome> plains) {
+    public IslandBiomeSource(Holder<Biome> ocean, Holder<Biome> volcano, Holder<Biome> snowyTaiga,
+                             Holder<Biome> desert, Holder<Biome> jungle, Holder<Biome> plains) {
         this.ocean = ocean;
         this.volcano = volcano;
         this.snowyTaiga = snowyTaiga;
         this.desert = desert;
         this.jungle = jungle;
         this.plains = plains;
+    }
+
+    public IslandBiomeSource(HolderGetter<Biome> biomes) {
+        this.ocean = biomes.getOrThrow(Biomes.DEEP_OCEAN);
+        this.volcano = biomes.getOrThrow(ModBiomes.VOLCANO);
+        this.snowyTaiga = biomes.getOrThrow(Biomes.SNOWY_TAIGA);
+        this.desert = biomes.getOrThrow(Biomes.DESERT);
+        this.jungle = biomes.getOrThrow(Biomes.JUNGLE);
+        this.plains = biomes.getOrThrow(Biomes.PLAINS);
     }
 
     @Override

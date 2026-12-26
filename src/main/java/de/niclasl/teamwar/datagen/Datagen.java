@@ -3,6 +3,7 @@ package de.niclasl.teamwar.datagen;
 import de.niclasl.teamwar.TeamWar;
 import de.niclasl.teamwar.datagen.loottables.ModChestLootTableProvider;
 import de.niclasl.teamwar.datagen.loottables.ModEntityLootTableProvider;
+import de.niclasl.teamwar.datagen.tags.ModWorldPresetTagProvider;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
@@ -20,13 +21,15 @@ public class Datagen {
     @SubscribeEvent
     public static void gatherClientData(GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
+        PackOutput output = generator.getPackOutput();
         var lookup = event.getLookupProvider();
 
         event.createDatapackRegistryObjects(ModDatapackProvider.BUILDER);
 
+        event.createProvider(ModWorldPresetTagProvider::new);
+
         generator.addProvider(true, new LootTableProvider(
-                packOutput,
+                output,
                 Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(ModEntityLootTableProvider::new, LootContextParamSets.ENTITY),
