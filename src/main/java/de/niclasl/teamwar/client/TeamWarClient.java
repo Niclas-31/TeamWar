@@ -2,7 +2,7 @@ package de.niclasl.teamwar.client;
 
 import de.niclasl.teamwar.TeamWar;
 import de.niclasl.teamwar.client.screen.UpgradeScreen;
-import de.niclasl.teamwar.menu.ModMenuTypes;
+import de.niclasl.teamwar.server.menu.ModMenuTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

@@ -7,7 +7,7 @@
         "biome_source": {
           "type": "teamwar:island",
           "ocean": "minecraft:deep_ocean",
-          "dark_forest": "minecraft:dark_forest",
+          "volcano": "teamwar:volcano",
           "snowy_taiga": "minecraft:snowy_taiga",
           "desert": "minecraft:desert",
           "jungle": "minecraft:jungle",

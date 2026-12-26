@@ -12,8 +12,8 @@ public class IslandContinentalNoiseFunction implements DensityFunction {
 
     private static final double ISLAND_DISTANCE = 500.0;
 
-    private static final double LARGE_ISLAND_RADIUS = 250.0;
-    private static final double SMALL_ISLAND_RADIUS = 120.0;
+    private static final double LARGE_ISLAND_RADIUS = 240.0;
+    private static final double SMALL_ISLAND_RADIUS = 110.0;
 
     @Override
     public double compute(FunctionContext context) {
@@ -22,54 +22,27 @@ public class IslandContinentalNoiseFunction implements DensityFunction {
 
     private static double calculate(double x, double z) {
 
-        double volcano = islandDensity(
-                x, z,
-                0, 0,
-                LARGE_ISLAND_RADIUS
+        double volcano = IslandDensity.calculate(
+                x, z, 0, 0, LARGE_ISLAND_RADIUS
         );
 
-        double ice = islandDensity(
-                x, z,
-                -ISLAND_DISTANCE, -ISLAND_DISTANCE,
-                SMALL_ISLAND_RADIUS
+        double ice = IslandDensity.calculate(
+                x, z, -ISLAND_DISTANCE, -ISLAND_DISTANCE, SMALL_ISLAND_RADIUS
         );
 
-        double desert = islandDensity(
-                x, z,
-                ISLAND_DISTANCE, -ISLAND_DISTANCE,
-                SMALL_ISLAND_RADIUS
+        double desert = IslandDensity.calculate(
+                x, z, ISLAND_DISTANCE, -ISLAND_DISTANCE, SMALL_ISLAND_RADIUS
         );
 
-        double tropical = islandDensity(
-                x, z,
-                -ISLAND_DISTANCE, ISLAND_DISTANCE,
-                SMALL_ISLAND_RADIUS
+        double tropical = IslandDensity.calculate(
+                x, z, -ISLAND_DISTANCE, ISLAND_DISTANCE, SMALL_ISLAND_RADIUS
         );
 
-        double plains = islandDensity(
-                x, z,
-                ISLAND_DISTANCE, ISLAND_DISTANCE,
-                SMALL_ISLAND_RADIUS
+        double plains = IslandDensity.calculate(
+                x, z, ISLAND_DISTANCE, ISLAND_DISTANCE, SMALL_ISLAND_RADIUS
         );
 
-        return Math.max(
-                volcano,
-                Math.max(
-                        Math.max(ice, desert),
-                        Math.max(tropical, plains)
-                )
-        );
-    }
-
-    private static double islandDensity(double x, double z, double centerX, double centerZ, double radius) {
-        double dx = x - centerX;
-        double dz = z - centerZ;
-
-        double distance = Math.sqrt(dx * dx + dz * dz);
-
-        double density = 1.0 - (distance / radius);
-
-        return Math.max(-1.0, density);
+        return Math.max(volcano, Math.max(Math.max(ice, desert), Math.max(tropical, plains)));
     }
 
     @Override

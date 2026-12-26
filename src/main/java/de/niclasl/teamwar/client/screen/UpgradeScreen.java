@@ -1,7 +1,7 @@
 package de.niclasl.teamwar.client.screen;
 
 import de.niclasl.teamwar.TeamWar;
-import de.niclasl.teamwar.menu.UpgradeMenu;
+import de.niclasl.teamwar.server.menu.UpgradeMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;

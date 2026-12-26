@@ -1,6 +1,6 @@
 package de.niclasl.teamwar.client.screen;
 
-import de.niclasl.teamwar.events.Events;
+import de.niclasl.teamwar.server.events.Events;
 import de.niclasl.teamwar.network.CreateEventPayload;
 import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

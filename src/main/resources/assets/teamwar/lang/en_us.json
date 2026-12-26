@@ -1,5 +1,4 @@
 {
-  "block.teamwar.corrupted_command_block": "Corrupted Command Block",
   "generator.teamwar.island_world": "Island World",
   "gui.teamwar.calendar": "Calendar",
   "gui.teamwar.calendar.cancel": "Cancel",
@@ -40,7 +39,6 @@
   "gui.teamwar.upgrade.level": "Level: %s",
   "gui.teamwar.upgrade.next": "Next: +%s%",
   "gui.teamwar.upgrades": "Upgrades",
-  "item.teamwar.corrupted_pickaxe": "Corrupted Pickaxe",
   "key.temawar.calendar": "Open Calendar",
   "message.command.class.already": "You already have a class and cannot switch!",
   "message.command.class.invalid": "Invalid class! Valid classes: healer, tank, miner, archer, builder.",
