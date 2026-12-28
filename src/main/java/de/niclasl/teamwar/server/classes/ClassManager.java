@@ -3,53 +3,63 @@ package de.niclasl.teamwar.server.classes;
 import de.niclasl.teamwar.TeamWar;
 import net.minecraft.server.MinecraftServer;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class ClassManager {
+
     private final PlayerUpgradeSavedData data;
 
     public ClassManager(MinecraftServer server) {
-        this.data = server.getDataStorage().computeIfAbsent(PlayerUpgradeSavedData.TYPE);
+        this.data = server.getDataStorage()
+                .computeIfAbsent(PlayerUpgradeSavedData.TYPE);
     }
 
     public PlayerUpgrades getUpgrades(UUID uuid, PlayerClass playerClass) {
 
-        PlayerUpgrades playerUpgrades = this.data.playerUpgrades.get(uuid);
+        Objects.requireNonNull(uuid);
+        Objects.requireNonNull(playerClass);
 
-        if (playerUpgrades == null) {
-            playerUpgrades = createPlayer(uuid, playerClass);
+        PlayerUpgrades playerUpgrades = data.playerUpgrades.get(uuid);
+
+        if (playerUpgrades == null ||
+                playerUpgrades.getPlayerClass() != playerClass) {
+
+            return createPlayer(uuid, playerClass);
         }
 
         return playerUpgrades;
     }
 
     public PlayerUpgrades createPlayer(UUID uuid, PlayerClass playerClass) {
-        PlayerUpgrades playerUpgrades = new PlayerUpgrades(uuid);
 
-        for (ClassUpgrade upgrade : playerClass.getAvailableUpgrades()) {
-
-            playerUpgrades.setLevel(upgrade, 0);
-        }
+        PlayerUpgrades playerUpgrades =
+                new PlayerUpgrades(uuid, playerClass);
 
         data.playerUpgrades.put(uuid, playerUpgrades);
-
         data.setDirty();
 
         return playerUpgrades;
     }
 
-    public void upgradePlayer(UUID uuid, ClassUpgrade upgrade) {
+    public boolean upgradePlayer(UUID uuid, ClassUpgrade upgrade) {
         PlayerUpgrades playerUpgrades = data.playerUpgrades.get(uuid);
 
         if (playerUpgrades == null) {
-            return;
+            return false;
         }
 
-        playerUpgrades.upgrade(upgrade);
+        if (!playerUpgrades.hasUpgrade(upgrade)) {
+            return false;
+        }
 
-        data.playerUpgrades.put(uuid, playerUpgrades);
+        if (!playerUpgrades.upgrade(upgrade)) {
+            return false;
+        }
 
         data.setDirty();
+
+        return true;
     }
 
     public PlayerClass getClass(UUID uuid) {

@@ -1,3 +1,4 @@
+
 package de.niclasl.teamwar.server.classes;
 
 import com.mojang.serialization.Codec;
@@ -15,21 +16,26 @@ import java.util.UUID;
 
 public class PlayerUpgradeSavedData extends SavedData {
 
-    public static final Codec<PlayerUpgradeSavedData> CODEC = CompoundTag.CODEC.xmap(
-            tag -> {
-                PlayerUpgradeSavedData instance = new PlayerUpgradeSavedData();
-                instance.read(tag);
-                return instance;
-            }, instance -> instance.write(new CompoundTag())
-    );
+    public static final Codec<PlayerUpgradeSavedData> CODEC =
+            CompoundTag.CODEC.xmap(
+                    tag -> {
+                        PlayerUpgradeSavedData instance = new PlayerUpgradeSavedData();
+                        instance.read(tag);
+                        return instance;
+                    },
+                    instance -> instance.write(new CompoundTag())
+            );
+
     public static final SavedDataType<PlayerUpgradeSavedData> TYPE =
             new SavedDataType<>(
                     Identifier.fromNamespaceAndPath(TeamWar.MOD_ID, "upgrades"),
-                    PlayerUpgradeSavedData::new, CODEC);
+                    PlayerUpgradeSavedData::new, CODEC
+            );
 
     public final Map<UUID, PlayerUpgrades> playerUpgrades = new HashMap<>();
 
     public void read(CompoundTag tag) {
+
         playerUpgrades.clear();
 
         for (String key : tag.keySet()) {
@@ -44,7 +50,21 @@ public class PlayerUpgradeSavedData extends SavedData {
 
             CompoundTag playerTag = tag.getCompoundOrEmpty(key);
 
-            PlayerUpgrades upgrades = new PlayerUpgrades(uuid);
+            String className = playerTag.getStringOr("class", "");
+
+            if (className.isEmpty()) {
+                continue;
+            }
+
+            PlayerClass playerClass;
+
+            try {
+                playerClass = PlayerClass.valueOf(className.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                continue;
+            }
+
+            PlayerUpgrades upgrades = new PlayerUpgrades(uuid, playerClass);
 
             ListTag upgradesTag = playerTag.getListOrEmpty("upgrades");
 
@@ -80,13 +100,15 @@ public class PlayerUpgradeSavedData extends SavedData {
 
             CompoundTag playerTag = new CompoundTag();
 
+            playerTag.putString("class", playerData.getPlayerClass().name());
+
             ListTag upgradesTag = new ListTag();
 
             for (Map.Entry<ClassUpgrade, Integer> upgradeEntry : playerData.getUpgrades().entrySet()) {
 
                 CompoundTag upgradeTag = new CompoundTag();
 
-                upgradeTag.putString("name", upgradeEntry.getKey().getDisplayName());
+                upgradeTag.putString("name", upgradeEntry.getKey().name());
 
                 upgradeTag.putInt("level", upgradeEntry.getValue());
 

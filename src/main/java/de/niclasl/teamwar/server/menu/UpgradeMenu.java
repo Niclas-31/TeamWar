@@ -36,19 +36,19 @@ public class UpgradeMenu extends AbstractContainerMenu {
     public UpgradeMenu(int containerId, Inventory inventory) {
         super(ModMenuTypes.UPGRADE_MENU.get(), containerId);
 
-        this.playerUpgrades = new PlayerUpgrades(inventory.player.getUUID());
-        this.classManager = null;
-        this.moneyManager = null;
+        this.classManager = TeamWar.getClassManager();
+        this.moneyManager = TeamWar.getMoneyManager();
+
+        PlayerClass playerClass = classManager.getClass(inventory.player.getUUID());
+
+        this.playerUpgrades = playerClass != null
+                ? new PlayerUpgrades(inventory.player.getUUID(), playerClass)
+                : null;
 
         this.container = new SimpleContainer(9);
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new UpgradeSlot(
-                    container,
-                    i,
-                    8 + i * 18,
-                    18
-            ));
+            addSlot(new UpgradeSlot(container, i, 8 + i * 18, 18));
         }
     }
 
@@ -79,7 +79,7 @@ public class UpgradeMenu extends AbstractContainerMenu {
             container.setItem(i, ItemStack.EMPTY);
         }
 
-        if (playerUpgrades == null) {
+        if (playerUpgrades == null || classManager == null) {
             return;
         }
 
@@ -96,20 +96,31 @@ public class UpgradeMenu extends AbstractContainerMenu {
             ClassUpgrade upgrade = upgrades.get(i);
 
             int level = playerUpgrades.getLevel(upgrade);
-
-            int percent = level * upgrade.getPercentPerLevel();
+            boolean maxLevel = upgrade.isMaxLevel(level);
 
             ItemStack stack = new ItemStack(Items.BOOK);
 
-            stack.set(DataComponents.CUSTOM_NAME, Component.literal(upgrade.name() + " (" + percent + "%)"));
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal(upgrade.name() + " (Level " + level + "/50)"));
 
             List<Component> lore = new ArrayList<>();
 
             lore.add(Component.translatable("gui.teamwar.upgrade.level", level));
 
-            lore.add(Component.translatable("gui.teamwar.upgrade.next", upgrade.getPercentPerLevel()));
+            lore.add(Component.translatable("gui.teamwar.upgrade.bonus", upgrade.getBonus(level)));
 
-            lore.add(Component.translatable("gui.teamwar.upgrade.cost", MoneyManager.formatMoney(upgrade.getCost(level))));
+            if (!maxLevel) {
+                lore.add(Component.translatable(
+                        "gui.teamwar.upgrade.next",
+                        upgrade.getBonus(level + 1)
+                ));
+
+                lore.add(Component.translatable(
+                        "gui.teamwar.upgrade.cost",
+                        MoneyManager.formatMoney(upgrade.getCost(level))
+                ));
+            } else {
+                lore.add(Component.translatable("gui.teamwar.upgrade.max_level"));
+            }
 
             stack.set(DataComponents.LORE, new ItemLore(lore));
 
@@ -151,14 +162,18 @@ public class UpgradeMenu extends AbstractContainerMenu {
     }
 
     private void purchaseUpgrade(ServerPlayer player, ClassUpgrade upgrade) {
+
+        if (playerUpgrades == null || classManager == null) {
+            return;
+        }
+
+        if (!playerUpgrades.hasUpgrade(upgrade)) {
+            return;
+        }
+
         int level = playerUpgrades.getLevel(upgrade);
 
-        int cost = upgrade.getCost(level);
-
-        int totalPercent = playerUpgrades.getTotalPercent(upgrade);
-
-        if (totalPercent >= 100) {
-
+        if (!upgrade.canUpgrade(level)) {
             player.sendSystemMessage(Component.translatable("message.upgrade.maximum")
                     .withStyle(ChatFormatting.GREEN)
             );
@@ -166,10 +181,11 @@ public class UpgradeMenu extends AbstractContainerMenu {
             return;
         }
 
+        int cost = upgrade.getCost(level);
+
         String teamName = TeamWar.getTeamManager().getTeamOfPlayer(player.getUUID());
 
         if (teamName == null) {
-
             player.sendSystemMessage(Component.translatable("message.not_in_team")
                     .withStyle(ChatFormatting.RED)
             );
@@ -180,17 +196,34 @@ public class UpgradeMenu extends AbstractContainerMenu {
         double money = moneyManager.getTeamMoney(teamName);
 
         if (money < cost) {
+            player.sendSystemMessage(
+                    Component.translatable("message.upgrade.deny", cost)
+                            .withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
 
-            player.sendSystemMessage(Component.translatable("message.upgrade.deny", cost));
-
+        if (!classManager.upgradePlayer(player.getUUID(), upgrade)) {
             return;
         }
 
         moneyManager.setTeamMoney(teamName, money - cost);
 
-        classManager.upgradePlayer(player.getUUID(), upgrade);
+        updatePlayerAttributes(player);
 
-        PlayerClass playerClass = classManager.getClass(player.getUUID());
+        player.sendSystemMessage(
+                Component.translatable(
+                        "message.upgrade.successful",
+                        upgrade.getDisplayName(),
+                        playerUpgrades.getLevel(upgrade)
+                ).withStyle(ChatFormatting.GREEN));
+
+        refreshItems();
+    }
+
+    private void updatePlayerAttributes(ServerPlayer player) {
+
+        PlayerClass playerClass = playerUpgrades.getPlayerClass();
 
         float maxHealth = playerClass.getMaxHealth(playerUpgrades);
 
@@ -203,17 +236,6 @@ public class UpgradeMenu extends AbstractContainerMenu {
                 player.setHealth(maxHealth);
             }
         }
-
-        player.sendSystemMessage(
-                Component.translatable(
-                        "message.upgrade.successful",
-                        upgrade.getDisplayName(),
-                        playerUpgrades.getLevel(upgrade
-                        )
-                )
-        );
-
-        refreshItems();
     }
 
     private void refreshItems() {
@@ -229,7 +251,7 @@ public class UpgradeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NonNull Player player) {
-        return true;
+        return playerUpgrades != null && player.getUUID().equals(playerUpgrades.getPlayerId());
     }
 
     @Override

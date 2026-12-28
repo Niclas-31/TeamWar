@@ -18,7 +18,11 @@ public enum PlayerClass {
         this.baseHealth = baseHealth;
         this.baseDamageMultiplier = baseDamageMultiplier;
         this.baseDefense = baseDefense;
-        this.availableUpgrades = availableUpgrades;
+        this.availableUpgrades = List.copyOf(availableUpgrades);
+    }
+
+    public float getBaseHealth() {
+        return baseHealth;
     }
 
     public double getBaseDamageMultiplier() {
@@ -33,9 +37,32 @@ public enum PlayerClass {
         return availableUpgrades;
     }
 
+    public boolean hasUpgrade(ClassUpgrade upgrade) {
+        return availableUpgrades.contains(upgrade);
+    }
+
     public float getMaxHealth(PlayerUpgrades playerUpgrades) {
-        int heartLevel = playerUpgrades.getLevel(ClassUpgrade.HEARTS);
-        float percent = heartLevel * ClassUpgrade.HEARTS.getPercentPerLevel();
-        return baseHealth + (baseHealth * percent / 100.0F);
+        int level = playerUpgrades.getLevel(ClassUpgrade.HEARTS);
+        return baseHealth + (float) ClassUpgrade.HEARTS.getBonus(level);
+    }
+
+    public double getDamageMultiplier(PlayerUpgrades playerUpgrades) {
+        int level = playerUpgrades.getLevel(ClassUpgrade.DAMAGE);
+        return baseDamageMultiplier + ClassUpgrade.DAMAGE.getBonus(level) / 100.0;
+    }
+
+    public double getDefense(PlayerUpgrades playerUpgrades) {
+        int level = playerUpgrades.getLevel(ClassUpgrade.DEFENSE);
+        return baseDefense + ClassUpgrade.DEFENSE.getBonus(level) / 100.0;
+    }
+
+    public double getSpeedBonus(PlayerUpgrades playerUpgrades) {
+        int level = playerUpgrades.getLevel(ClassUpgrade.SPEED);
+        return ClassUpgrade.SPEED.getBonus(level);
+    }
+
+    public double getHealingBonus(PlayerUpgrades playerUpgrades) {
+        int level = playerUpgrades.getLevel(ClassUpgrade.HEALING);
+        return ClassUpgrade.HEALING.getBonus(level);
     }
 }

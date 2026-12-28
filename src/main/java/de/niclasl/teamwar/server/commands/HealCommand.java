@@ -19,7 +19,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -53,38 +52,61 @@ public class HealCommand {
         }
 
         Team team = teamManager.getTeam(commandPlayer.getUUID());
+
         if (team == null) {
-            commandPlayer.sendSystemMessage(Component.translatable("message.not_in_team")
-                    .withStyle(ChatFormatting.RED)
+            commandPlayer.sendSystemMessage(
+                    Component.translatable("message.not_in_team")
+                            .withStyle(ChatFormatting.RED)
             );
             return;
         }
 
-        String playerClass = team.getPlayerClass(commandPlayer.getUUID());
-        if (!"healer".toUpperCase(Locale.ROOT).equalsIgnoreCase(playerClass)) {
-            commandPlayer.sendSystemMessage(Component.translatable("message.command.heal.only_healers")
-                    .withStyle(ChatFormatting.RED)
+        String playerClassName = team.getPlayerClass(commandPlayer.getUUID());
+
+        if (playerClassName == null
+                || !playerClassName.equalsIgnoreCase("healer")) {
+
+            commandPlayer.sendSystemMessage(
+                    Component.translatable("message.command.heal.only_healers")
+                            .withStyle(ChatFormatting.RED)
             );
             return;
         }
 
-        PlayerUpgrades upgrades = classManager.getUpgrades(commandPlayer.getUUID(),
-                PlayerClass.valueOf(playerClass.toUpperCase(Locale.ROOT)));
-        int healingPercent = upgrades.getTotalPercent(ClassUpgrade.HEALING);
+        PlayerClass playerClass = PlayerClass.valueOf(
+                playerClassName.toUpperCase()
+        );
+
+        PlayerUpgrades upgrades = classManager.getUpgrades(
+                commandPlayer.getUUID(),
+                playerClass
+        );
+
+        int healingBonus = upgrades.getBonus(ClassUpgrade.HEALING);
 
         float baseHeal = 8.0F;
-        float healAmount = baseHeal + (baseHeal * healingPercent / 100.0F);
+        float healAmount = baseHeal + healingBonus;
 
         for (UUID memberUUID : team.getMembers()) {
-            ServerPlayer player = commandPlayer.level().getServer().getPlayerList().getPlayer(memberUUID);
-            if (player != null) {
-                float newHealth = (float) Math.min(player.getHealth() + healAmount,
-                        Objects.requireNonNull(player.getAttribute(Attributes.MAX_HEALTH)).getValue());
-                player.setHealth(newHealth);
-                player.sendSystemMessage(Component.translatable("message.command.heal.healed_by_healer", healAmount)
-                        .withStyle(ChatFormatting.GREEN)
-                );
+
+            ServerPlayer player = commandPlayer.level()
+                    .getServer()
+                    .getPlayerList()
+                    .getPlayer(memberUUID);
+
+            if (player == null) {
+                continue;
             }
+
+            float maxHealth = (float) Objects.requireNonNull(player.getAttribute(Attributes.MAX_HEALTH)).getValue();
+
+            float newHealth = Math.min(player.getHealth() + healAmount, maxHealth);
+
+            player.setHealth(newHealth);
+
+            player.sendSystemMessage(Component.translatable("message.command.heal.healed_by_healer", healAmount)
+                    .withStyle(ChatFormatting.GREEN)
+            );
         }
 
         commandPlayer.sendSystemMessage(Component.translatable("message.command.heal.you_healed_your_team", healAmount)
