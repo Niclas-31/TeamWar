@@ -1,6 +1,7 @@
 package de.niclasl.teamwar.server.event;
 
 import de.niclasl.teamwar.worldgen.biome.ModBiomes;
+import de.niclasl.voxapi.core.VoxAPILogger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,6 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Marker;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -29,10 +33,8 @@ public class VolcanoEruptionManager {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
-            return;
-        }
-        if (level.players().isEmpty()) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) {
             return;
         }
 
@@ -46,38 +48,91 @@ public class VolcanoEruptionManager {
             cooldownTicks--;
         } else if (ACTIVE_ERUPTIONS.isEmpty()) {
             BlockPos craterPos = findEruptionTarget(level, random);
+
             if (craterPos != null) {
-                boolean isMain = craterPos.distSqr(new BlockPos(0, craterPos.getY(), 0)) < 40 * 40;
+                boolean isMain = craterPos.getX() * craterPos.getX()
+                        + craterPos.getZ() * craterPos.getZ() < 40 * 40;
+
                 startEruption(level, craterPos, isMain);
-                cooldownTicks = random.nextIntBetweenInclusive(20 * 60 * 5, 20 * 60 * 12);
+
+                cooldownTicks = random.nextIntBetweenInclusive(
+                        20 * 60 * 5,
+                        20 * 60 * 12
+                );
             } else {
                 cooldownTicks = 20 * 15;
             }
         }
 
-        ACTIVE_ERUPTIONS.removeIf(eruption -> !tickEruption(level, eruption, random));
+        ACTIVE_ERUPTIONS.removeIf(eruption ->
+                level.hasChunk(eruption.craterCenter.getX() >> 4, eruption.craterCenter.getZ() >> 4)
+                        && !tickEruption(level, eruption, random)
+        );
     }
 
     private static void tickDormantWhiteSmoke(ServerLevel level, RandomSource random) {
-        if (hasNotActiveEruptionNear(0, 0, 50) && level.getBiome(new BlockPos(0, 100, 0)).is(ModBiomes.VOLCANO)) {
-            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0);
-            spawnRisingSmokeColumn(level, new BlockPos(0, y, 0), ParticleTypes.CAMPFIRE_COSY_SMOKE, 6, 8.0, 0.08, 0.16, random);
+        BlockPos mainCenter = new BlockPos(0, 200, 0);
+
+        if (level.getChunkSource().hasChunk(0, 0)
+                && hasNotActiveEruptionNear(0, 0, 50)
+                && level.getBiome(mainCenter).is(ModBiomes.VOLCANO)) {
+
+            int y = level.getHeight(
+                    Heightmap.Types.WORLD_SURFACE,
+                    0,
+                    0
+            );
+
+            spawnRisingSmokeColumn(
+                    level,
+                    new BlockPos(0, y, 0),
+                    ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                    6, 8.0, 0.08, 0.16, random
+            );
         }
 
-        for (ServerPlayer player : level.players()) {
-            BlockPos pPos = player.blockPosition();
-            int rx = pPos.getX() + random.nextIntBetweenInclusive(-64, 64);
-            int rz = pPos.getZ() + random.nextIntBetweenInclusive(-64, 64);
-            int ry = level.getHeight(Heightmap.Types.WORLD_SURFACE, rx, rz) - 1;
-            BlockPos checkPos = new BlockPos(rx, ry, rz);
+        for (BlockPos markerPos : getLoadedVolcanoPositions(level)) {
+            int x = markerPos.getX();
+            int z = markerPos.getZ();
 
-            if (ry > level.getSeaLevel() + 8
-                    && hasNotActiveEruptionNear(rx, rz, 20)
-                    && level.getBiome(checkPos).is(ModBiomes.VOLCANO)
-                    && level.getBlockState(checkPos).is(Blocks.LAVA)) {
-                spawnRisingSmokeColumn(level, checkPos.above(), ParticleTypes.CAMPFIRE_COSY_SMOKE, 2, 1.2, 0.06, 0.12, random);
+            if (!hasNotActiveEruptionNear(x, z, 20)) {
+                continue;
+            }
+
+            int y = level.getHeight(
+                    Heightmap.Types.WORLD_SURFACE,
+                    x,
+                    z
+            ) - 1;
+
+            BlockPos surfacePos = new BlockPos(x, y, z);
+
+            if (y > level.getSeaLevel() + 8
+                    && level.getBiome(surfacePos).is(ModBiomes.VOLCANO)
+                    && level.getBlockState(surfacePos).is(Blocks.LAVA)
+                    && random.nextFloat() < 0.15f) {
+
+                spawnRisingSmokeColumn(
+                        level,
+                        surfacePos.above(),
+                        ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        2, 1.2, 0.06, 0.12, random
+                );
             }
         }
+    }
+
+    private static List<BlockPos> getLoadedVolcanoPositions(ServerLevel level) {
+        List<BlockPos> positions = new ArrayList<>();
+
+        for (Marker marker : level.getEntities(
+                EntityTypes.MARKER,
+                EntitySelector.NO_SPECTATORS
+        )) {
+            positions.add(marker.blockPosition());
+        }
+
+        return positions;
     }
 
     private static boolean hasNotActiveEruptionNear(int x, int z, int radius) {
@@ -275,6 +330,7 @@ public class VolcanoEruptionManager {
             }
         }
     }
+
     private static void clearCraterAtLevel(ServerLevel level, BlockPos center, int maxRadius, int y) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -maxRadius; dx <= maxRadius; dx++) {
@@ -286,28 +342,70 @@ public class VolcanoEruptionManager {
             }
         }
     }
+
     private static BlockPos findEruptionTarget(ServerLevel level, RandomSource random) {
-        List<ServerPlayer> players = level.players();
-        ServerPlayer targetPlayer = players.get(random.nextInt(players.size()));
-        BlockPos playerPos = targetPlayer.blockPosition();
-        if (playerPos.distSqr(new BlockPos(0, playerPos.getY(), 0)) < 250 * 250
-                && level.getBiome(new BlockPos(0, 100, 0)).is(ModBiomes.VOLCANO)) {
-            int centerY = level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0);
-            return new BlockPos(0, centerY - 1, 0);
-        }
-        for (int attempt = 0; attempt < 12; attempt++) {
-            int checkX = playerPos.getX() + random.nextIntBetweenInclusive(-96, 96);
-            int checkZ = playerPos.getZ() + random.nextIntBetweenInclusive(-96, 96);
-            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, checkX, checkZ) - 1;
-            BlockPos surfacePos = new BlockPos(checkX, y, checkZ);
-            if (y > level.getSeaLevel() + 8
-                    && level.getBiome(surfacePos).is(ModBiomes.VOLCANO)
-                    && level.getBlockState(surfacePos).is(Blocks.LAVA)) {
-                return surfacePos;
+        List<BlockPos> candidates = new ArrayList<>();
+
+        BlockPos mainCenter = new BlockPos(0, 200, 0);
+
+        if (level.getChunkSource().hasChunk(0, 0)
+                && level.getBiome(mainCenter).is(ModBiomes.VOLCANO)) {
+
+            int centerY = level.getHeight(
+                    Heightmap.Types.WORLD_SURFACE,
+                    0,
+                    0
+            );
+
+            BlockPos mainCrater = new BlockPos(0, centerY - 1, 0);
+
+            if (level.getBlockState(mainCrater).is(Blocks.LAVA)) {
+                candidates.add(mainCrater);
             }
         }
-        return null;
+
+        List<BlockPos> markerPositions = getLoadedVolcanoPositions(level);
+
+        VoxAPILogger.info(
+                "Loaded volcano markers: {}",
+                markerPositions.size()
+        );
+
+        for (BlockPos markerPos : markerPositions) {
+            int x = markerPos.getX();
+            int z = markerPos.getZ();
+
+            int surfaceY = level.getHeight(
+                    Heightmap.Types.WORLD_SURFACE,
+                    x,
+                    z
+            );
+
+            BlockPos craterPos = new BlockPos(x, surfaceY - 1, z);
+
+            VoxAPILogger.info(
+                    "Volcano marker: {}, surfaceY: {}, block: {}, biome: {}",
+                    markerPos,
+                    surfaceY,
+                    level.getBlockState(craterPos),
+                    level.getBiome(craterPos).unwrapKey()
+            );
+
+            if (surfaceY > level.getSeaLevel() + 8
+                    && level.getBiome(craterPos).is(ModBiomes.VOLCANO)
+                    && level.getBlockState(craterPos).is(Blocks.LAVA)) {
+
+                candidates.add(craterPos);
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        return candidates.get(random.nextInt(candidates.size()));
     }
+
     private static void spawnVolcanicBomb(ServerLevel level, BlockPos center, int spawnY, boolean isMainVolcano, RandomSource random) {
         int offsetRange = isMainVolcano ? 16 : 2;
         double spawnX = center.getX() + 0.5 + random.nextIntBetweenInclusive(-offsetRange, offsetRange);

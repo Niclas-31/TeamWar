@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Marker;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -119,6 +121,12 @@ public class SmallVolcanoFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+
+        Marker marker = new Marker(EntityTypes.MARKER, level.getLevel());
+
+        marker.setPos(cx + 0.5, centerSurfaceY, cz + 0.5);
+
+        level.addFreshEntity(marker);
 
         return true;
     }
